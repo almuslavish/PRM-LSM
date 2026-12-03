@@ -2,6 +2,8 @@ import type { MetadataRoute } from 'next'
 import { suppliers } from '@/lib/suppliers'
 import { siteUrl } from '@/lib/site'
 
+export const dynamic = 'force-static'
+
 export default function sitemap(): MetadataRoute.Sitemap {
   const staticRoutes: MetadataRoute.Sitemap = [
     {

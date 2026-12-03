@@ -1,4 +1,3 @@
-import { Suspense } from 'react'
 import Link from 'next/link'
 import {
   Check,
@@ -34,9 +33,7 @@ export default function Home() {
       <SiteHeader />
 
       <main className='flex-1'>
-        <Suspense fallback={<div className='min-h-screen bg-background' />}>
-          <SupplierExplorer suppliers={suppliers} />
-        </Suspense>
+        <SupplierExplorer suppliers={suppliers} />
 
         <section id='how-it-works' className='scroll-mt-24 border-t border-border bg-surface'>
           <div className='mx-auto max-w-7xl px-6 py-16 lg:py-20'>

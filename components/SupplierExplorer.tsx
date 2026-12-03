@@ -1,9 +1,7 @@
 'use client'
 
-import { useEffect, useMemo, useState } from 'react'
-import type { Dispatch, SetStateAction } from 'react'
+import { useMemo, useState } from 'react'
 import Link from 'next/link'
-import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import {
   ArrowRight,
   ArrowUpDown,
@@ -31,7 +29,12 @@ import {
   getBestValues,
   type SortKey,
 } from '@/lib/supplier-filters'
-import { parseExplorerState, toSearchParams } from '@/lib/filter-params'
+import {
+  parseExplorerState,
+  toSearchParams,
+  type ExplorerState,
+} from '@/lib/filter-params'
+import { setUrlSearch, useUrlSearch } from '@/lib/url-store'
 
 const sortOptions: { value: SortKey; label: string }[] = [
   { value: 'recommended', label: 'Recommended' },
@@ -66,100 +69,72 @@ function initials(name: string) {
 }
 
 export default function SupplierExplorer({ suppliers }: { suppliers: Supplier[] }) {
-  const searchParams = useSearchParams()
-  const router = useRouter()
-  const pathname = usePathname()
-
-  const [initialState] = useState(() =>
-    parseExplorerState(new URLSearchParams(searchParams.toString())),
-  )
-
-  const [query, setQuery] = useState(initialState.query)
-  const [selectedCategories, setSelectedCategories] = useState(
-    initialState.categories,
-  )
-  const [country, setCountry] = useState(initialState.country)
-  const [maxLeadTime, setMaxLeadTime] = useState(initialState.maxLeadTime)
-  const [minRating, setMinRating] = useState(initialState.minRating)
-  const [selectedCerts, setSelectedCerts] = useState(
-    initialState.certifications,
-  )
-  const [verifiedOnly, setVerifiedOnly] = useState(initialState.verifiedOnly)
-  const [sort, setSort] = useState<SortKey>(initialState.sort)
-  const [compare, setCompare] = useState<string[]>(() =>
-    initialState.compare
-      .filter((id) => suppliers.some((supplier) => supplier.id === id))
-      .slice(0, 4),
-  )
+  const search = useUrlSearch()
   const [showCompare, setShowCompare] = useState(false)
-
-  useEffect(() => {
-    const next = toSearchParams({
-      query,
-      categories: selectedCategories,
-      country,
-      maxLeadTime,
-      minRating,
-      certifications: selectedCerts,
-      verifiedOnly,
-      sort,
-      compare,
-    }).toString()
-
-    const timer = window.setTimeout(() => {
-      const current = window.location.search.replace(/^\?/, '')
-      if (next === current) return
-      router.replace(next ? `${pathname}?${next}` : pathname, { scroll: false })
-    }, 250)
-
-    return () => window.clearTimeout(timer)
-  }, [
-    query,
-    selectedCategories,
-    country,
-    maxLeadTime,
-    minRating,
-    selectedCerts,
-    verifiedOnly,
-    sort,
-    compare,
-    router,
-    pathname,
-  ])
 
   const supplierMap = useMemo(
     () => new Map(suppliers.map((supplier) => [supplier.id, supplier])),
     [suppliers],
   )
 
-  const toggleInArray = (
-    value: string,
-    setter: Dispatch<SetStateAction<string[]>>,
-  ) => {
-    setter((prev) =>
-      prev.includes(value)
-        ? prev.filter((item) => item !== value)
-        : [...prev, value],
-    )
+  const state = useMemo<ExplorerState>(() => {
+    const parsed = parseExplorerState(new URLSearchParams(search))
+    return {
+      ...parsed,
+      compare: parsed.compare
+        .filter((id) => supplierMap.has(id))
+        .slice(0, 4),
+    }
+  }, [search, supplierMap])
+
+  const {
+    query,
+    categories: selectedCategories,
+    country,
+    maxLeadTime,
+    minRating,
+    certifications: selectedCerts,
+    verifiedOnly,
+    sort,
+    compare,
+  } = state
+
+  const updateState = (patch: Partial<ExplorerState>) => {
+    setUrlSearch(toSearchParams({ ...state, ...patch }).toString())
   }
 
-  const toggleCompare = (id: string) => {
-    setCompare((prev) => {
-      if (prev.includes(id)) return prev.filter((item) => item !== id)
-      if (prev.length >= 4) return prev
-      return [...prev, id]
+  const toggleValue = (
+    field: 'categories' | 'certifications',
+    value: string,
+  ) => {
+    const current = state[field]
+    updateState({
+      [field]: current.includes(value)
+        ? current.filter((item) => item !== value)
+        : [...current, value],
     })
   }
 
+  const toggleCompare = (id: string) => {
+    if (compare.includes(id)) {
+      updateState({ compare: compare.filter((item) => item !== id) })
+      return
+    }
+    if (compare.length >= 4) return
+    updateState({ compare: [...compare, id] })
+  }
+
   const resetFilters = () => {
-    setQuery('')
-    setSelectedCategories([])
-    setCountry('All')
-    setMaxLeadTime(35)
-    setMinRating(0)
-    setSelectedCerts([])
-    setVerifiedOnly(false)
-    setSort('recommended')
+    updateState({
+      query: '',
+      categories: [],
+      country: 'All',
+      maxLeadTime: 35,
+      minRating: 0,
+      certifications: [],
+      verifiedOnly: false,
+      sort: 'recommended',
+    })
   }
 
   const filtered = useMemo(
@@ -235,7 +210,7 @@ export default function SupplierExplorer({ suppliers }: { suppliers: Supplier[] 
                 />
                 <input
                   value={query}
-                  onChange={(event) => setQuery(event.target.value)}
+                  onChange={(event) => updateState({ query: event.target.value })}
                   type='search'
                   placeholder='Search by product, category, or country…'
                   className='w-full rounded-full border border-border bg-background py-3.5 pl-11 pr-4 text-sm text-foreground outline-none transition focus:border-primary sm:text-base'
@@ -306,7 +281,7 @@ export default function SupplierExplorer({ suppliers }: { suppliers: Supplier[] 
                           <input
                             type='checkbox'
                             checked={selectedCategories.includes(category)}
-                            onChange={() => toggleInArray(category, setSelectedCategories)}
+                            onChange={() => toggleValue('categories', category)}
                             className='h-4 w-4 rounded border-border accent-primary'
                           />
                           {category}
@@ -321,7 +296,7 @@ export default function SupplierExplorer({ suppliers }: { suppliers: Supplier[] 
                     </span>
                     <select
                       value={country}
-                      onChange={(event) => setCountry(event.target.value)}
+                      onChange={(event) => updateState({ country: event.target.value })}
                       className='w-full rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-primary'
                     >
                       <option value='All'>All countries</option>
@@ -348,7 +323,9 @@ export default function SupplierExplorer({ suppliers }: { suppliers: Supplier[] 
                       max={35}
                       step={1}
                       value={maxLeadTime}
-                      onChange={(event) => setMaxLeadTime(Number(event.target.value))}
+                      onChange={(event) =>
+                        updateState({ maxLeadTime: Number(event.target.value) })
+                      }
                       className='w-full accent-primary'
                     />
                   </div>
@@ -359,7 +336,9 @@ export default function SupplierExplorer({ suppliers }: { suppliers: Supplier[] 
                     </span>
                     <select
                       value={minRating}
-                      onChange={(event) => setMinRating(Number(event.target.value))}
+                      onChange={(event) =>
+                        updateState({ minRating: Number(event.target.value) })
+                      }
                       className='w-full rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-primary'
                     >
                       <option value={0}>Any rating</option>
@@ -380,7 +359,7 @@ export default function SupplierExplorer({ suppliers }: { suppliers: Supplier[] 
                           <button
                             key={cert}
                             type='button'
-                            onClick={() => toggleInArray(cert, setSelectedCerts)}
+                            onClick={() => toggleValue('certifications', cert)}
                             className={`rounded-full border px-2.5 py-1 text-xs font-medium transition ${
                               active
                                 ? 'border-primary bg-primary text-primary-foreground'
@@ -402,7 +381,9 @@ export default function SupplierExplorer({ suppliers }: { suppliers: Supplier[] 
                     <input
                       type='checkbox'
                       checked={verifiedOnly}
-                      onChange={(event) => setVerifiedOnly(event.target.checked)}
+                      onChange={(event) =>
+                        updateState({ verifiedOnly: event.target.checked })
+                      }
                       className='h-4 w-4 accent-primary'
                     />
                   </label>
@@ -421,7 +402,9 @@ export default function SupplierExplorer({ suppliers }: { suppliers: Supplier[] 
                   <span className='sr-only'>Sort suppliers</span>
                   <select
                     value={sort}
-                    onChange={(event) => setSort(event.target.value as SortKey)}
+                    onChange={(event) =>
+                      updateState({ sort: event.target.value as SortKey })
+                    }
                     className='rounded-lg border border-border bg-surface px-3 py-2 text-sm font-medium text-foreground outline-none focus:border-primary'
                   >
                     {sortOptions.map((option) => (
@@ -608,7 +591,7 @@ export default function SupplierExplorer({ suppliers }: { suppliers: Supplier[] 
             <div className='flex items-center gap-2'>
               <button
                 type='button'
-                onClick={() => setCompare([])}
+                onClick={() => updateState({ compare: [] })}
                 className='inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-xs font-semibold text-muted transition hover:text-foreground'
               >
                 <Trash2 size={14} />
@@ -835,7 +818,7 @@ export default function SupplierExplorer({ suppliers }: { suppliers: Supplier[] 
               <button
                 type='button'
                 onClick={() => {
-                  setCompare([])
+                  updateState({ compare: [] })
                   setShowCompare(false)
                 }}
                 className='rounded-full px-4 py-2 text-sm font-semibold text-muted transition hover:text-foreground'

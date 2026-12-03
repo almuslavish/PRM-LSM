@@ -1,9 +1,10 @@
 import { fileURLToPath } from "node:url";
 
+const isGitHubPages = process.env.GITHUB_PAGES === "true";
+const repositoryName = "PRM-LSM";
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  cacheComponents: true,
-  partialPrefetching: true,
   reactCompiler: true,
   turbopack: {
     root: fileURLToPath(new URL(".", import.meta.url)),
@@ -14,6 +15,17 @@ const nextConfig = {
       },
     },
   },
+  ...(isGitHubPages
+    ? {
+        output: "export",
+        basePath: `/${repositoryName}`,
+        trailingSlash: true,
+        images: { unoptimized: true },
+      }
+    : {
+        cacheComponents: true,
+        partialPrefetching: true,
+      }),
 };
 
 export default nextConfig;
