@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { Inter, Space_Grotesk } from 'next/font/google'
 import { siteDescription, siteName, siteUrl } from '@/lib/site'
+import { AuthProvider } from '@/components/AuthProvider'
 import './globals.css'
 
 const inter = Inter({
@@ -55,7 +56,9 @@ export default function RootLayout({
       lang='en'
       className={`${inter.variable} ${grotesk.variable} h-full antialiased`}
     >
-      <body className='flex min-h-full flex-col'>{children}</body>
+      <body className='flex min-h-full flex-col'>
+        <AuthProvider>{children}</AuthProvider>
+      </body>
     </html>
   )
 }

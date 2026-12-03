@@ -12,6 +12,7 @@
     "deploy:pages": "bash scripts/deploy-pages.sh"
   },
   "dependencies": {
+    "firebase": "^13.4.0",
     "lucide-react": "^1.77.0",
     "next": "16.4.3",
     "react": "19.3.0",
