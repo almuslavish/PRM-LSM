@@ -6,6 +6,9 @@ const repositoryName = "PRM-LSM";
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactCompiler: true,
+  env: {
+    NEXT_PUBLIC_BASE_PATH: isGitHubPages ? `/${repositoryName}` : "",
+  },
   turbopack: {
     root: fileURLToPath(new URL(".", import.meta.url)),
     rules: {

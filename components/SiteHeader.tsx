@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { Boxes, Scale } from 'lucide-react'
+import AuthNav from './AuthNav'
 
 export default function SiteHeader() {
   return (
@@ -37,12 +38,7 @@ export default function SiteHeader() {
         </nav>
 
         <div className='flex items-center gap-2'>
-          <Link
-            href='/#suppliers'
-            className='hidden rounded-full px-4 py-2 text-sm font-semibold text-primary transition hover:bg-primary/5 sm:inline-flex'
-          >
-            Sign in
-          </Link>
+          <AuthNav />
           <Link
             href='/#suppliers'
             className='inline-flex items-center rounded-full bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground transition hover:bg-primary/90'

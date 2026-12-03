@@ -7,6 +7,7 @@ import {
 } from 'lucide-react'
 import SiteHeader from '@/components/SiteHeader'
 import SupplierExplorer from '@/components/SupplierExplorer'
+import UpgradeButton from '@/components/UpgradeButton'
 import { suppliers } from '@/lib/suppliers'
 
 const steps = [
@@ -111,7 +112,7 @@ export default function Home() {
                 <div className='flex items-center justify-between'>
                   <h3 className='text-lg font-semibold text-primary-foreground'>Sourcing</h3>
                   <span className='rounded-full bg-accent px-2 py-0.5 text-xs font-semibold text-accent-foreground'>
-                    Coming soon
+                    Premium
                   </span>
                 </div>
                 <p className='mt-1 text-sm text-white/60'>For growing teams</p>
@@ -130,12 +131,7 @@ export default function Home() {
                     <Check size={15} className='text-accent' /> Purchase orders &amp; tracking
                   </li>
                 </ul>
-                <Link
-                  href='#suppliers'
-                  className='mt-6 inline-flex w-full items-center justify-center rounded-full bg-accent px-4 py-2.5 text-sm font-semibold text-accent-foreground'
-                >
-                  Join the waitlist
-                </Link>
+                <UpgradeButton className='mt-6 inline-flex w-full items-center justify-center gap-2 rounded-full bg-accent px-4 py-2.5 text-sm font-semibold text-accent-foreground transition hover:bg-accent/90 disabled:cursor-not-allowed disabled:opacity-60' />
               </div>
             </div>
           </div>
