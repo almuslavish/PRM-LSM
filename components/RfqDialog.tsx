@@ -2,12 +2,14 @@
 
 import { useEffect, useRef, useState } from 'react'
 import type { ChangeEvent, ReactNode } from 'react'
-import { CheckCircle2, Copy, Mail, X } from 'lucide-react'
+import { CheckCircle2, Copy, Loader2, Mail, X } from 'lucide-react'
 import type { Supplier } from '@/lib/suppliers'
 import {
   buildRfqEmail,
   emptyRfqForm,
+  getRfqEndpoint,
   hasRfqErrors,
+  submitRfq,
   validateRfq,
   type RfqErrors,
   type RfqFormValues,
@@ -57,6 +59,9 @@ export default function RfqDialog({
   const [errors, setErrors] = useState<RfqErrors>({})
   const [submitted, setSubmitted] = useState(false)
   const [copied, setCopied] = useState(false)
+  const [sending, setSending] = useState(false)
+  const [delivery, setDelivery] = useState<'sent' | 'email' | null>(null)
+  const [notice, setNotice] = useState('')
   const firstFieldRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
@@ -78,6 +83,7 @@ export default function RfqDialog({
   }, [onClose])
 
   const email = buildRfqEmail(supplier, values)
+  const canSubmit = Boolean(getRfqEndpoint())
 
   const update =
     (field: keyof RfqFormValues) =>
@@ -89,7 +95,7 @@ export default function RfqDialog({
       )
     }
 
-  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     const nextErrors = validateRfq(values)
     setErrors(nextErrors)
@@ -99,7 +105,22 @@ export default function RfqDialog({
       return
     }
 
+    if (canSubmit) {
+      setSending(true)
+      const result = await submitRfq(supplier.id, values)
+      setSending(false)
+      if (result.ok) {
+        setDelivery('sent')
+        setSubmitted(true)
+        return
+      }
+      setNotice(
+        'We could not send your RFQ automatically, so we prepared an email instead.',
+      )
+    }
+
     window.location.href = buildRfqEmail(supplier, values).mailto
+    setDelivery('email')
     setSubmitted(true)
   }
 
@@ -159,21 +180,43 @@ export default function RfqDialog({
             <span className='mx-auto grid h-12 w-12 place-items-center rounded-full bg-primary/10 text-primary'>
               <CheckCircle2 size={26} />
             </span>
-            <h3 className='mt-4 text-lg font-semibold text-foreground'>
-              Your RFQ is ready to send
-            </h3>
-            <p className='mx-auto mt-2 max-w-md text-sm leading-6 text-muted'>
-              We opened a pre-filled email to {supplier.name}. Review it, add
-              anything else, and hit send — they&apos;ll reply directly to you.
-            </p>
+            {delivery === 'sent' ? (
+              <>
+                <h3 className='mt-4 text-lg font-semibold text-foreground'>
+                  Your RFQ was sent
+                </h3>
+                <p className='mx-auto mt-2 max-w-md text-sm leading-6 text-muted'>
+                  We sent your request to {supplier.name}. They&apos;ll reply
+                  directly to {values.email.trim()}.
+                </p>
+              </>
+            ) : (
+              <>
+                <h3 className='mt-4 text-lg font-semibold text-foreground'>
+                  Your RFQ is ready to send
+                </h3>
+                <p className='mx-auto mt-2 max-w-md text-sm leading-6 text-muted'>
+                  We opened a pre-filled email to {supplier.name}. Review it,
+                  add anything else, and hit send — they&apos;ll reply directly
+                  to you.
+                </p>
+                {notice ? (
+                  <p className='mx-auto mt-3 max-w-md rounded-lg bg-amber-50 px-3 py-2 text-xs font-medium text-amber-800'>
+                    {notice}
+                  </p>
+                ) : null}
+              </>
+            )}
             <div className='mt-6 flex flex-col gap-2 sm:flex-row sm:justify-center'>
-              <a
-                href={email.mailto}
-                className='inline-flex items-center justify-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground transition hover:bg-primary/90'
-              >
-                <Mail size={15} />
-                Open email again
-              </a>
+              {delivery !== 'sent' ? (
+                <a
+                  href={email.mailto}
+                  className='inline-flex items-center justify-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground transition hover:bg-primary/90'
+                >
+                  <Mail size={15} />
+                  Open email again
+                </a>
+              ) : null}
               <button
                 type='button'
                 onClick={handleCopy}
@@ -182,14 +225,25 @@ export default function RfqDialog({
                 <Copy size={15} />
                 {copied ? 'Copied to clipboard' : 'Copy RFQ'}
               </button>
+              {delivery === 'sent' ? (
+                <button
+                  type='button'
+                  onClick={onClose}
+                  className='inline-flex items-center justify-center rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground transition hover:bg-primary/90'
+                >
+                  Done
+                </button>
+              ) : null}
             </div>
-            <button
-              type='button'
-              onClick={onClose}
-              className='mt-4 text-sm font-medium text-muted transition hover:text-foreground'
-            >
-              Done
-            </button>
+            {delivery !== 'sent' ? (
+              <button
+                type='button'
+                onClick={onClose}
+                className='mt-4 text-sm font-medium text-muted transition hover:text-foreground'
+              >
+                Done
+              </button>
+            ) : null}
           </div>
         ) : (
           <form onClick={(event) => event.stopPropagation()} onSubmit={handleSubmit} noValidate>
@@ -355,7 +409,9 @@ export default function RfqDialog({
 
             <div className='flex flex-col-reverse gap-3 border-t border-border p-5 sm:flex-row sm:items-center sm:justify-between'>
               <p className='text-xs text-muted'>
-                Opens your email app · No account needed
+                {canSubmit
+                  ? 'Sent via Sourcely · Replies go to your email'
+                  : 'Opens your email app · No account needed'}
               </p>
               <div className='flex justify-end gap-2'>
                 <button
@@ -367,10 +423,20 @@ export default function RfqDialog({
                 </button>
                 <button
                   type='submit'
-                  className='inline-flex items-center justify-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground transition hover:bg-primary/90'
+                  disabled={sending}
+                  className='inline-flex items-center justify-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground transition hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-60'
                 >
-                  Create RFQ email
-                  <Mail size={15} />
+                  {sending ? (
+                    <>
+                      <Loader2 size={15} className='animate-spin' />
+                      Sending RFQ…
+                    </>
+                  ) : (
+                    <>
+                      {canSubmit ? 'Send RFQ' : 'Create RFQ email'}
+                      <Mail size={15} />
+                    </>
+                  )}
                 </button>
               </div>
             </div>

@@ -104,10 +104,9 @@ export function hasRfqErrors(errors: RfqErrors) {
   return Object.keys(errors).length > 0
 }
 
-export function buildRfqEmail(
-  supplier: Supplier,
-  values: RfqFormValues,
-): RfqEmail {
+export function composeRfqMessage(
+  values: RfqFormValues & { supplierName: string },
+): { subject: string; body: string } {
   const product = values.product.trim()
   const quantity = values.quantity.trim()
   const targetPrice = values.targetUnitPrice.trim()
@@ -116,7 +115,7 @@ export function buildRfqEmail(
   const subject = `RFQ: ${product} (${quantity} units)`
 
   const body = [
-    `Hello ${supplier.name},`,
+    `Hello ${values.supplierName},`,
     '',
     `${values.company.trim()} would like to request a quote for the following:`,
     '',
@@ -137,9 +136,65 @@ export function buildRfqEmail(
     'Sent via Sourcely',
   ].join('\n')
 
+  return { subject, body }
+}
+
+export function buildRfqEmail(
+  supplier: Supplier,
+  values: RfqFormValues,
+): RfqEmail {
+  const { subject, body } = composeRfqMessage({
+    ...values,
+    supplierName: supplier.name,
+  })
+
   const mailto = `mailto:${supplier.email}?subject=${encodeURIComponent(
     subject,
   )}&body=${encodeURIComponent(body)}`
 
   return { subject, body, mailto }
+}
+
+export function getRfqEndpoint() {
+  return process.env.NEXT_PUBLIC_RFQ_ENDPOINT?.trim() ?? ''
+}
+
+export type RfqSubmitResult =
+  | { ok: true }
+  | { ok: false; reason: string }
+
+export async function submitRfq(
+  supplierId: string,
+  values: RfqFormValues,
+): Promise<RfqSubmitResult> {
+  const endpoint = getRfqEndpoint()
+  if (!endpoint) return { ok: false, reason: 'not-configured' }
+
+  try {
+    const response = await fetch(endpoint, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ supplierId, ...values }),
+    })
+
+    if (!response.ok) return { ok: false, reason: 'request-failed' }
+
+    const data: unknown = await response.json().catch(() => ({}))
+    if (
+      data &&
+      typeof data === 'object' &&
+      'delivered' in data &&
+      data.delivered === false
+    ) {
+      const reason =
+        'reason' in data && typeof data.reason === 'string'
+          ? data.reason
+          : 'request-failed'
+      return { ok: false, reason }
+    }
+
+    return { ok: true }
+  } catch {
+    return { ok: false, reason: 'network' }
+  }
 }

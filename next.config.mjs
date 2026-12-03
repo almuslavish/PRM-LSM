@@ -22,10 +22,7 @@ const nextConfig = {
         trailingSlash: true,
         images: { unoptimized: true },
       }
-    : {
-        cacheComponents: true,
-        partialPrefetching: true,
-      }),
+    : {}),
 };
 
 export default nextConfig;
