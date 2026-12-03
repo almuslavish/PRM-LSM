@@ -1,0 +1,30 @@
+2:"$Sreact.fragment"
+3:"/PRM-LSM/_next/static/chunks/0umf92h1sb77c.js"
+4:"/PRM-LSM/_next/static/chunks/2-vosb7htsgrl.js"
+5:I[39756,["$3","$4"],"default"]
+6:I[37457,["$3","$4"],"default"]
+b:"/PRM-LSM/_next/static/chunks/36zi7j2ye5m9c.js"
+c:I[22016,["$3","$4","$b"],""]
+d:I[5014,["$3","$4","$b"],"default"]
+e:I[49633,["$3","$4","$b"],"default"]
+f:I[72798,["$3","$4","$b"],"default"]
+10:I[97367,["$3","$4"],"OutletBoundary"]
+11:"$Sreact.suspense"
+14:"ViewportBoundary"
+15:I[97367,["$3","$4"],"$14"]
+16:"MetadataBoundary"
+17:I[97367,["$3","$4"],"$16"]
+8:X
+8:C
+9:X
+a:[["children",{"s":"__PAGE__","h":160,"d":{"r":["$","$2","c",{"children":[["$","div",null,{"className":"flex min-h-screen flex-col","children":[["$","header",null,{"className":"sticky top-0 z-40 border-b border-border bg-surface/85 backdrop-blur-md","children":["$","div",null,{"className":"mx-auto flex max-w-7xl items-center justify-between gap-4 px-6 py-3.5","children":[["$","$Lc",null,{"href":"/","className":"flex items-center gap-2.5","children":[["$","span",null,{"className":"grid h-9 w-9 place-items-center rounded-xl bg-primary text-primary-foreground","children":["$","$Ld",null,{"icon":{"name":"boxes","size":24,"node":[["path",{"d":"M2.97 12.92A2 2 0 0 0 2 14.63v3.24a2 2 0 0 0 .97 1.71l3 1.8a2 2 0 0 0 2.06 0L12 19v-5.5l-5-3-4.03 2.42Z","key":"lc1i9w"}],["path",{"d":"m7 16.5-4.74-2.85","key":"1o9zyk"}],["path",{"d":"m7 16.5 5-3","key":"va8pkn"}],["path",{"d":"M7 16.5v5.17","key":"jnp8gn"}],["path",{"d":"M12 13.5V19l3.97 2.38a2 2 0 0 0 2.06 0l3-1.8a2 2 0 0 0 .97-1.71v-3.24a2 2 0 0 0-.97-1.71L17 10.5l-5 3Z","key":"8zsnat"}],["path",{"d":"m17 16.5-5-3","key":"8arw3v"}],["path",{"d":"m17 16.5 4.74-2.85","key":"8rfmw"}],["path",{"d":"M17 16.5v5.17","key":"k6z78m"}],["path",{"d":"M7.97 4.42A2 2 0 0 0 7 6.13v4.37l5 3 5-3V6.13a2 2 0 0 0-.97-1.71l-3-1.8a2 2 0 0 0-2.06 0l-3 1.8Z","key":"1xygjf"}],["path",{"d":"M12 8 7.26 5.15","key":"1vbdud"}],["path",{"d":"m12 8 4.74-2.85","key":"3rx089"}],["path",{"d":"M12 13.5V8","key":"1io7kd"}]]},"size":18}]}],["$","span",null,{"className":"font-heading text-lg font-semibold tracking-tight text-foreground","children":"Sourcely"}]]}],["$","nav",null,{"className":"hidden items-center gap-7 md:flex","children":[["$","$Lc",null,{"href":"/#suppliers","className":"inline-flex items-center gap-1.5 text-sm font-medium text-foreground/70 transition hover:text-primary","children":[["$","$Ld",null,{"icon":{"name":"scale","size":24,"node":[["path",{"d":"M12 3v18","key":"108xh3"}],["path",{"d":"m19 8 3 8a5 5 0 0 1-6 0zV7","key":"zcdpyk"}],["path",{"d":"M3 7h1a17 17 0 0 0 8-2 17 17 0 0 0 8 2h1","key":"1yorad"}],["path",{"d":"m5 8 3 8a5 5 0 0 1-6 0zV7","key":"eua70x"}],["path",{"d":"M7 21h10","key":"1b0cd5"}]]},"size":15}],"Suppliers"]}],["$","$Lc",null,{"href":"/#how-it-works","className":"text-sm font-medium text-foreground/70 transition hover:text-primary","children":"How it works"}],["$","$Lc",null,{"href":"/#pricing","className":"text-sm font-medium text-foreground/70 transition hover:text-primary","children":"Pricing"}]]}],["$","div",null,{"className":"flex items-center gap-2","children":[["$","$Le",null,{}],["$","$Lc",null,{"href":"/#suppliers","className":"inline-flex items-center rounded-full bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground transition hover:bg-primary/90","children":"Browse suppliers"}]]}]]}]}],["$","main",null,{"className":"flex flex-1 items-center justify-center px-6 py-16","children":["$","$Lf",null,{"mode":"sign-in"}]}]]}],[["$","script","script-0",{"src":"/PRM-LSM/_next/static/chunks/36zi7j2ye5m9c.js","async":true}]],["$","$L10",null,{"children":["$","$11",null,{"name":"Next.MetadataOutlet","children":"$@12"}]}]]}],"p":"$@13","v":null,"s":"$9"}}]]
+1:[["children",{"s":"sign-in","h":64,"d":{"r":["$","$2","c",{"children":[null,["$","$L5",null,{"parallelRouterKey":"children","template":["$","$L6",null,{}]}]]}],"p":"$@7","v":"$8","s":"$9"},"c":"$Qa"}]]
+0:{"t":{"t":{"s":"","h":16,"c":"$Q1"},"h":{"r":["$","$2","h",{"children":[null,["$","$L15",null,{"children":[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}]]}],["$","$L17",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$11",null,{"name":"Next.Metadata","children":[["$","title","0",{"children":"Sign in — Sourcely"}],["$","meta","1",{"name":"description","content":"Sign in to your Sourcely account."}],["$","meta","2",{"name":"application-name","content":"Sourcely"}],["$","meta","3",{"name":"keywords","content":"supplier directory,sourcing software,compare suppliers,B2B sourcing,verified suppliers"}],["$","link","4",{"rel":"canonical","href":"https://almuslavish.github.io/PRM-LSM/"}],["$","meta","5",{"property":"og:title","content":"Sourcely — Find and compare suppliers"}],["$","meta","6",{"property":"og:description","content":"Sourcing software for small retailers and distributors. Discover verified suppliers, compare price, MOQ, lead time, and reliability in one place."}],["$","meta","7",{"property":"og:url","content":"https://almuslavish.github.io/PRM-LSM/"}],["$","meta","8",{"property":"og:site_name","content":"Sourcely"}],["$","meta","9",{"property":"og:type","content":"website"}],["$","meta","10",{"name":"twitter:card","content":"summary_large_image"}],["$","meta","11",{"name":"twitter:title","content":"Sourcely — Find and compare suppliers"}],["$","meta","12",{"name":"twitter:description","content":"Sourcing software for small retailers and distributors. Discover verified suppliers, compare price, MOQ, lead time, and reliability in one place."}]]}]}],null]}],["$","meta",null,{"name":"next-size-adjust","content":""}]]}],"p":"$@18","v":null,"s":"$9"}},"a":"$@19","u":"$@1a","b":"Y5Lo2nu0jJDZ6pO-4JmMd"}
+12:null
+1a:true
+9:300
+9:C
+19:0
+7:"$undefined"
+18:"$undefined"
+13:"$undefined"

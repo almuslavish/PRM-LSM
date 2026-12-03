@@ -1,0 +1,5 @@
+User-Agent: *
+Allow: /
+
+Host: https://almuslavish.github.io/PRM-LSM
+Sitemap: https://almuslavish.github.io/PRM-LSM/sitemap.xml
