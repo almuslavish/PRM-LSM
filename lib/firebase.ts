@@ -1,5 +1,6 @@
 import { getApp, getApps, initializeApp, type FirebaseApp } from 'firebase/app'
 import { getAuth, type Auth } from 'firebase/auth'
+import { getFirestore, type Firestore } from 'firebase/firestore'
 
 const firebaseConfig = {
   apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
@@ -32,4 +33,14 @@ export function getFirebaseAuth(): Auth | null {
   if (!app) return null
   cachedAuth ??= getAuth(app)
   return cachedAuth
+}
+
+let cachedDb: Firestore | null = null
+
+export function getFirebaseDb(): Firestore | null {
+  if (typeof window === 'undefined') return null
+  const app = getFirebaseApp()
+  if (!app) return null
+  cachedDb ??= getFirestore(app)
+  return cachedDb
 }

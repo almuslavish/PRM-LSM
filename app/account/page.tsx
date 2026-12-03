@@ -17,6 +17,9 @@ import {
 } from 'lucide-react'
 import SiteHeader from '@/components/SiteHeader'
 import { useAuth } from '@/components/AuthProvider'
+import UpgradeButton from '@/components/UpgradeButton'
+import ManageSubscriptionButton from '@/components/ManageSubscriptionButton'
+import { useSubscription } from '@/components/useSubscription'
 import { getAuthErrorMessage } from '@/lib/auth-errors'
 
 function formatDate(value: string | undefined) {
@@ -41,6 +44,7 @@ export default function AccountPage() {
     sendVerificationEmail,
     refreshUser,
   } = useAuth()
+  const subscription = useSubscription()
   const [signingOut, setSigningOut] = useState(false)
   const [resending, setResending] = useState(false)
   const [refreshing, setRefreshing] = useState(false)
@@ -198,6 +202,44 @@ export default function AccountPage() {
                 Member since {memberSince}
               </p>
             ) : null}
+
+            <div className='mt-6 rounded-xl border border-border bg-background p-4'>
+              <div className='flex items-center justify-between gap-3'>
+                <div>
+                  <p className='text-sm font-semibold text-foreground'>Plan</p>
+                  <p className='mt-0.5 text-xs text-muted'>
+                    {subscription.loading
+                      ? 'Checking…'
+                      : subscription.active
+                        ? 'Sourcing (Premium)'
+                        : 'Explorer (Free)'}
+                  </p>
+                </div>
+                <span
+                  className={`rounded-full px-2 py-0.5 text-xs font-semibold ${
+                    subscription.active
+                      ? 'bg-primary/10 text-primary'
+                      : 'bg-border text-muted'
+                  }`}
+                >
+                  {subscription.active ? 'Active' : 'Free'}
+                </span>
+              </div>
+
+              {subscription.error ? (
+                <p className='mt-2 text-xs text-rose-600'>
+                  {subscription.error}
+                </p>
+              ) : null}
+
+              <div className='mt-3'>
+                {subscription.active ? (
+                  <ManageSubscriptionButton />
+                ) : (
+                  <UpgradeButton />
+                )}
+              </div>
+            </div>
 
             <div className='mt-6 flex flex-col gap-2'>
               <Link
