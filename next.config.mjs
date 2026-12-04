@@ -6,6 +6,7 @@ const repositoryName = "PRM-LSM";
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactCompiler: true,
+  serverExternalPackages: ["firebase-admin", "pdfjs-dist"],
   env: {
     NEXT_PUBLIC_BASE_PATH: isGitHubPages ? `/${repositoryName}` : "",
   },

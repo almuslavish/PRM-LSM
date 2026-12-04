@@ -1,0 +1,65 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function membership(orgId) {
+      return /databases/$(database)/documents/organizations/$(orgId)/members/$(request.auth.uid);
+    }
+
+    function isActiveMember(orgId) {
+      return signedIn()
+        && exists(membership(orgId))
+        && get(membership(orgId)).data.status == 'active';
+    }
+
+    // Organization documents are readable by active members. All writes are
+    // performed by the server with the Firebase Admin SDK, which bypasses rules.
+    match /organizations/{orgId} {
+      allow get: if isActiveMember(orgId);
+      allow list, create, update, delete: if false;
+    }
+
+    match /organizations/{orgId}/members/{uid} {
+      allow read: if isActiveMember(orgId);
+      allow write: if false;
+    }
+
+    match /organizations/{orgId}/procurementRequests/{docId} {
+      allow read: if isActiveMember(orgId);
+      allow write: if false;
+    }
+
+    match /organizations/{orgId}/suppliers/{docId} {
+      allow read: if isActiveMember(orgId);
+      allow write: if false;
+    }
+
+    match /organizations/{orgId}/quotations/{docId} {
+      allow read: if isActiveMember(orgId);
+      allow write: if false;
+    }
+
+    match /organizations/{orgId}/comparisons/{docId} {
+      allow read: if isActiveMember(orgId);
+      allow write: if false;
+    }
+
+    match /organizations/{orgId}/auditLogs/{docId} {
+      allow read: if isActiveMember(orgId);
+      allow write: if false;
+    }
+
+    match /organizations/{orgId}/tenders/{docId} {
+      allow read: if isActiveMember(orgId);
+      allow write: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

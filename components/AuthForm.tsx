@@ -42,15 +42,29 @@ export default function AuthForm({ mode }: { mode: Mode }) {
   const [error, setError] = useState('')
   const [submitting, setSubmitting] = useState(false)
   const [googleLoading, setGoogleLoading] = useState(false)
+  const [nextPath] = useState<string | null>(() => {
+    if (typeof window === 'undefined') return null
+    const requested = new URLSearchParams(window.location.search).get('next')
+    if (
+      requested &&
+      requested.startsWith('/') &&
+      !requested.startsWith('//') &&
+      !requested.startsWith('/\\')
+    ) {
+      return requested
+    }
+    return null
+  })
 
   const content = copy[mode]
   const busy = submitting || googleLoading
+  const destination = nextPath ?? '/account'
 
   useEffect(() => {
     if (!loading && user) {
-      router.replace('/account')
+      router.replace(destination)
     }
-  }, [loading, user, router])
+  }, [loading, user, router, destination])
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
@@ -88,7 +102,7 @@ export default function AuthForm({ mode }: { mode: Mode }) {
       } else {
         await signIn(email.trim(), password)
       }
-      router.push('/account')
+      router.push(destination)
     } catch (err) {
       setError(getAuthErrorMessage(err))
       setSubmitting(false)
@@ -100,7 +114,7 @@ export default function AuthForm({ mode }: { mode: Mode }) {
     setGoogleLoading(true)
     try {
       await signInWithGoogle()
-      router.push('/account')
+      router.push(destination)
     } catch (err) {
       setError(getAuthErrorMessage(err))
       setGoogleLoading(false)
