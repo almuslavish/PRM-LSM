@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { Boxes, Scale } from 'lucide-react'
+import { Boxes, ClipboardList, Scale } from 'lucide-react'
 import AuthNav from './AuthNav'
 
 export default function SiteHeader() {
@@ -22,6 +22,13 @@ export default function SiteHeader() {
           >
             <Scale size={15} />
             Suppliers
+          </Link>
+          <Link
+            href='/procurement'
+            className='inline-flex items-center gap-1.5 text-sm font-medium text-foreground/70 transition hover:text-primary'
+          >
+            <ClipboardList size={15} />
+            Procurement
           </Link>
           <Link
             href='/#how-it-works'

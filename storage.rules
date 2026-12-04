@@ -1,0 +1,36 @@
+rules_version = '2';
+
+service firebase.storage {
+  match /b/{bucket}/o {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    // Clients may upload only into their own staging prefix. The server moves
+    // validated files into organization paths with the Admin SDK.
+    match /staging/{uid}/{fileName} {
+      allow read: if signedIn() && request.auth.uid == uid;
+
+      allow create: if signedIn()
+        && request.auth.uid == uid
+        && request.resource.size > 0
+        && request.resource.size <= 10 * 1024 * 1024
+        && request.resource.contentType in [
+          'application/pdf',
+          'text/csv',
+          'application/csv',
+          'text/plain'
+        ];
+
+      allow update, delete: if signedIn() && request.auth.uid == uid;
+    }
+
+    match /organizations/{orgId}/{allPaths=**} {
+      allow read, write: if false;
+    }
+
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

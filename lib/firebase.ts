@@ -1,6 +1,7 @@
 import { getApp, getApps, initializeApp, type FirebaseApp } from 'firebase/app'
 import { getAuth, type Auth } from 'firebase/auth'
 import { getFirestore, type Firestore } from 'firebase/firestore'
+import { getStorage, type FirebaseStorage } from 'firebase/storage'
 
 const firebaseConfig = {
   apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
@@ -43,4 +44,22 @@ export function getFirebaseDb(): Firestore | null {
   if (!app) return null
   cachedDb ??= getFirestore(app)
   return cachedDb
+}
+
+export function isFirebaseStorageConfigured(): boolean {
+  return Boolean(
+    firebaseConfig.apiKey &&
+      firebaseConfig.projectId &&
+      firebaseConfig.storageBucket,
+  )
+}
+
+let cachedStorage: FirebaseStorage | null = null
+
+export function getFirebaseStorage(): FirebaseStorage | null {
+  if (typeof window === 'undefined') return null
+  const app = getFirebaseApp()
+  if (!app) return null
+  cachedStorage ??= getStorage(app)
+  return cachedStorage
 }
