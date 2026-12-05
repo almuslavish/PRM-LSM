@@ -33,6 +33,7 @@ import { AiResponseError } from '@/server/ai/provider'
 import { writeAuditLog } from '@/server/audit'
 
 export const dynamic = 'force-dynamic'
+export const maxDuration = 60
 
 const createSchema = z.object({
   orgId: z.string().min(1).max(160),

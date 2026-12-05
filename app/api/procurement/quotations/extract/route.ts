@@ -25,6 +25,7 @@ import {
 } from '@/server/ai/prompts'
 
 export const dynamic = 'force-dynamic'
+export const maxDuration = 60
 
 const bodySchema = z.object({
   orgId: z.string().min(1).max(160),
