@@ -20,6 +20,7 @@ const config: AiConfig = {
   model: 'test-model',
   timeoutMs: 5_000,
   maxInputChars: 1_000,
+  maxOutputTokens: 4_096,
   providerName: 'test-provider',
 }
 
@@ -31,8 +32,24 @@ function jsonResponse(body: unknown, status = 200): Response {
 }
 
 describe('readAiConfig', () => {
-  it('returns null without an API key', () => {
+  it('returns null without an API key or base URL', () => {
     expect(readAiConfig({} as NodeJS.ProcessEnv)).toBeNull()
+  })
+
+  it('supports keyless OpenAI-compatible endpoints', () => {
+    const parsed = readAiConfig({
+      AI_BASE_URL: 'https://text.pollinations.ai/openai',
+    } as unknown as NodeJS.ProcessEnv)
+
+    expect(parsed).toEqual({
+      apiKey: '',
+      baseUrl: 'https://text.pollinations.ai/openai',
+      model: 'openai-fast',
+      timeoutMs: 45_000,
+      maxInputChars: 60_000,
+      maxOutputTokens: 4_096,
+      providerName: 'openai-compatible',
+    })
   })
 
   it('reads defaults and overrides', () => {
@@ -42,6 +59,7 @@ describe('readAiConfig', () => {
       AI_MODEL: 'custom-model',
       AI_TIMEOUT_MS: '12000',
       AI_MAX_INPUT_CHARS: '5000',
+      AI_MAX_OUTPUT_TOKENS: '1500',
       AI_PROVIDER_NAME: 'custom-provider',
     } as unknown as NodeJS.ProcessEnv)
 
@@ -51,6 +69,7 @@ describe('readAiConfig', () => {
       model: 'custom-model',
       timeoutMs: 12_000,
       maxInputChars: 5_000,
+      maxOutputTokens: 1_500,
       providerName: 'custom-provider',
     })
   })
@@ -60,10 +79,12 @@ describe('readAiConfig', () => {
       AI_API_KEY: 'key',
       AI_TIMEOUT_MS: '-1',
       AI_MAX_INPUT_CHARS: 'nope',
+      AI_MAX_OUTPUT_TOKENS: '0',
     } as unknown as NodeJS.ProcessEnv)
 
     expect(parsed?.timeoutMs).toBe(45_000)
     expect(parsed?.maxInputChars).toBe(60_000)
+    expect(parsed?.maxOutputTokens).toBe(4_096)
   })
 })
 
@@ -112,6 +133,54 @@ describe('generateJson', () => {
     expect(body.model).toBe('test-model')
     expect(body.response_format).toEqual({ type: 'json_object' })
     expect(body.max_tokens).toBe(500)
+  })
+
+  it('omits the authorization header for keyless endpoints', async () => {
+    const calls: Array<{ init?: RequestInit }> = []
+    const fetchImpl: typeof fetch = async (_input, init) => {
+      calls.push({ init })
+      return jsonResponse({
+        choices: [{ message: { content: '{"answer":"ok","score":1}' } }],
+      })
+    }
+
+    await generateJson(
+      { ...config, apiKey: '' },
+      {
+        system: 'System',
+        user: 'User',
+        schema,
+        fetchImpl,
+      },
+    )
+
+    expect(calls).toHaveLength(1)
+    const headers = new Headers(calls[0].init?.headers)
+    expect(headers.get('authorization')).toBeNull()
+    expect(headers.get('content-type')).toBe('application/json')
+  })
+
+  it('clamps max_tokens to the configured output limit', async () => {
+    let body: Record<string, unknown> = {}
+    const fetchImpl: typeof fetch = async (_input, init) => {
+      body = JSON.parse(String(init?.body)) as Record<string, unknown>
+      return jsonResponse({
+        choices: [{ message: { content: '{"answer":"ok","score":1}' } }],
+      })
+    }
+
+    await generateJson(
+      { ...config, maxOutputTokens: 1_400 },
+      {
+        system: 'System',
+        user: 'User',
+        schema,
+        maxOutputTokens: 3_600,
+        fetchImpl,
+      },
+    )
+
+    expect(body.max_tokens).toBe(1_400)
   })
 
   it('rejects responses that do not match the schema', async () => {

@@ -6,6 +6,7 @@ export type AiConfig = {
   model: string
   timeoutMs: number
   maxInputChars: number
+  maxOutputTokens: number
   providerName: string
 }
 
@@ -24,7 +25,7 @@ export type AiJsonResult<T> = {
 export class AiNotConfiguredError extends Error {
   constructor() {
     super(
-      'AI is not configured. Set AI_API_KEY (and optionally AI_BASE_URL and AI_MODEL) on the server.',
+      'AI is not configured. Set AI_API_KEY, or set AI_BASE_URL to a keyless OpenAI-compatible endpoint (for example an open-source model server).',
     )
     this.name = 'AiNotConfiguredError'
   }
@@ -65,14 +66,20 @@ function parsePositiveInteger(value: string | undefined, fallback: number) {
 }
 
 export function readAiConfig(env: NodeJS.ProcessEnv = process.env): AiConfig | null {
-  const apiKey = env.AI_API_KEY?.trim()
-  if (!apiKey) return null
+  const apiKey = env.AI_API_KEY?.trim() || ''
+  const explicitBaseUrl = env.AI_BASE_URL?.trim()
 
-  const baseUrl = (env.AI_BASE_URL?.trim() || 'https://api.openai.com/v1').replace(
+  // A configuration is usable if it either has an API key (defaults to the
+  // OpenAI API) or points at a keyless OpenAI-compatible endpoint such as
+  // Pollinations (open-source models) or a local Ollama server.
+  if (!apiKey && !explicitBaseUrl) return null
+
+  const baseUrl = (explicitBaseUrl || 'https://api.openai.com/v1').replace(
     /\/+$/,
     '',
   )
-  const model = env.AI_MODEL?.trim() || 'gpt-4o-mini'
+  const model =
+    env.AI_MODEL?.trim() || (apiKey ? 'gpt-4o-mini' : 'openai-fast')
 
   return {
     apiKey,
@@ -80,6 +87,7 @@ export function readAiConfig(env: NodeJS.ProcessEnv = process.env): AiConfig | n
     model,
     timeoutMs: parsePositiveInteger(env.AI_TIMEOUT_MS, 45_000),
     maxInputChars: parsePositiveInteger(env.AI_MAX_INPUT_CHARS, 60_000),
+    maxOutputTokens: parsePositiveInteger(env.AI_MAX_OUTPUT_TOKENS, 4_096),
     providerName: env.AI_PROVIDER_NAME?.trim() || 'openai-compatible',
   }
 }
@@ -147,12 +155,16 @@ export async function generateJson<T>(
 
   let response: Response
   try {
+    const headers: Record<string, string> = {
+      'content-type': 'application/json',
+    }
+    if (config.apiKey) {
+      headers.authorization = `Bearer ${config.apiKey}`
+    }
+
     response = await fetchImpl(`${config.baseUrl}/chat/completions`, {
       method: 'POST',
-      headers: {
-        authorization: `Bearer ${config.apiKey}`,
-        'content-type': 'application/json',
-      },
+      headers,
       body: JSON.stringify({
         model: config.model,
         messages: [
@@ -160,7 +172,10 @@ export async function generateJson<T>(
           { role: 'user', content: options.user },
         ],
         temperature: options.temperature ?? 0.1,
-        max_tokens: options.maxOutputTokens ?? 2400,
+        max_tokens: Math.min(
+          options.maxOutputTokens ?? 2_400,
+          config.maxOutputTokens,
+        ),
         response_format: { type: 'json_object' },
       }),
       signal: controller.signal,
