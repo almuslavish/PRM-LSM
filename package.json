@@ -8,8 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",
-    "test:watch": "vitest",
-    "deploy:pages": "bash scripts/deploy-pages.sh"
+    "test:watch": "vitest"
   },
   "dependencies": {
     "csv-parse": "^6.2.1",
