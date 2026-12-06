@@ -3,6 +3,7 @@ import { getAdminDb } from '@/lib/server/firebase-admin'
 import { getAdminAuth } from '@/lib/server/firebase-admin'
 import {
   listUserOrganizations,
+  membershipIndexDocId,
   requireRequester,
 } from '@/server/auth'
 import {
@@ -39,6 +40,9 @@ export async function POST(request: Request): Promise<Response> {
 
     const orgRef = db.collection('organizations').doc()
     const memberRef = orgRef.collection('members').doc(requester.uid)
+    const membershipIndexRef = db
+      .collection('memberships')
+      .doc(membershipIndexDocId(orgRef.id, requester.uid))
 
     if (userRecord.disabled) {
       throw forbidden('This account is disabled.')
@@ -68,6 +72,12 @@ export async function POST(request: Request): Promise<Response> {
     await db.runTransaction(async (transaction) => {
       transaction.set(orgRef, orgData)
       transaction.set(memberRef, memberData)
+      transaction.set(membershipIndexRef, {
+        uid: requester.uid,
+        orgId: orgRef.id,
+        createdAt: now,
+        updatedAt: now,
+      })
     })
 
     await writeAuditLog({

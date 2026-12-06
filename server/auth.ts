@@ -124,43 +124,44 @@ export async function requireOrgAccess(
   return { requester, membership, organization }
 }
 
+export function membershipIndexDocId(orgId: string, uid: string): string {
+  return `${orgId}_${uid}`
+}
+
 export async function listUserOrganizations(uid: string): Promise<
   Array<{ organization: Organization; membership: Membership }>
 > {
-  const snapshot = await getAdminDb()
-    .collectionGroup('members')
+  // A top-level membership index lets us look up a user's organizations with a
+  // single-field equality query, which Firestore indexes automatically. This
+  // avoids the collection-group index requirement of querying nested members.
+  const indexSnapshot = await getAdminDb()
+    .collection('memberships')
     .where('uid', '==', uid)
     .limit(50)
     .get()
 
-  const memberships = snapshot.docs
-    .map((doc) => {
-      const data = doc.data() as Record<string, unknown>
-      const role = membershipRoleSchema.safeParse(data.role)
-      const status = memberStatusSchema.safeParse(data.status)
-      if (!role.success || !status.success) return null
-      const orgId = doc.ref.parent.parent?.id
-      if (!orgId) return null
-      return {
-        uid,
-        orgId,
-        email: typeof data.email === 'string' ? data.email : '',
-        displayName:
-          typeof data.displayName === 'string' ? data.displayName : '',
-        role: role.data,
-        status: status.data,
-        createdAt: typeof data.createdAt === 'string' ? data.createdAt : '',
-        updatedAt: typeof data.updatedAt === 'string' ? data.updatedAt : '',
-      } satisfies Membership
-    })
-    .filter((value): value is Membership => value !== null)
-    .filter((membership) => membership.status === 'active')
+  const orgIds = Array.from(
+    new Set(
+      indexSnapshot.docs
+        .map((doc) => doc.get('orgId'))
+        .filter((value): value is string => typeof value === 'string' && value.length > 0),
+    ),
+  )
+
+  const memberships = await Promise.all(
+    orgIds.map((orgId) => readMembership(orgId, uid)),
+  )
 
   const organizations = await Promise.all(
-    memberships.map(async (membership) => {
-      const organization = await readOrganization(membership.orgId)
-      return organization ? { organization, membership } : null
-    }),
+    memberships
+      .filter(
+        (membership): membership is Membership =>
+          membership !== null && membership.status === 'active',
+      )
+      .map(async (membership) => {
+        const organization = await readOrganization(membership.orgId)
+        return organization ? { organization, membership } : null
+      }),
   )
 
   return organizations.filter(

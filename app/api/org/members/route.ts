@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { getAdminAuth, getAdminDb } from '@/lib/server/firebase-admin'
 import { requireOrgAccess } from '@/server/auth'
+import { membershipIndexDocId } from '@/server/auth'
 import {
   conflict,
   handleApi,
@@ -103,6 +104,19 @@ export async function POST(request: Request): Promise<Response> {
     }
 
     await memberRef.set(memberData, { merge: true })
+
+    await db
+      .collection('memberships')
+      .doc(membershipIndexDocId(body.orgId, userRecord.uid))
+      .set(
+        {
+          uid: userRecord.uid,
+          orgId: body.orgId,
+          createdAt: now,
+          updatedAt: now,
+        },
+        { merge: true },
+      )
 
     await writeAuditLog({
       orgId: body.orgId,
