@@ -152,17 +152,23 @@ export async function POST(request: Request): Promise<Response> {
       )
       .digest('hex')
 
+    // Use only the auto-indexed single-field equality query and sort in
+    // memory, so no composite index is required.
     const existingSnapshot = await db
       .collection(`organizations/${body.orgId}/comparisons`)
       .where('requestId', '==', body.requestId)
-      .orderBy('createdAt', 'desc')
-      .limit(10)
+      .limit(50)
       .get()
 
     const cached = existingSnapshot.docs
       .map((doc) => {
         const data = doc.data() as Record<string, unknown>
         return { id: doc.id, ...data }
+      })
+      .sort((a, b) => {
+        const aTime = typeof a.createdAt === 'string' ? a.createdAt : ''
+        const bTime = typeof b.createdAt === 'string' ? b.createdAt : ''
+        return aTime < bTime ? 1 : aTime > bTime ? -1 : 0
       })
       .find((item) => {
         const record = item as Record<string, unknown>
