@@ -3,13 +3,10 @@ export const siteUrl =
 
 export const siteName = 'Sourcely'
 
-export const basePath =
-  process.env.NEXT_PUBLIC_BASE_PATH?.replace(/\/$/, '') ?? ''
-
 export function absoluteUrl(path: string): string {
   const normalized = path.startsWith('/') ? path : `/${path}`
   if (typeof window !== 'undefined') {
-    return `${window.location.origin}${basePath}${normalized}`
+    return `${window.location.origin}${normalized}`
   }
   return `${siteUrl}${normalized}`
 }
