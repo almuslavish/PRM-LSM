@@ -161,7 +161,7 @@ export async function POST(request: Request): Promise<Response> {
       .get()
 
     const cached = existingSnapshot.docs
-      .map((doc) => {
+      .map((doc): Record<string, unknown> => {
         const data = doc.data() as Record<string, unknown>
         return { id: doc.id, ...data }
       })
